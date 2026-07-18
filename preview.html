@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>붙여넣기 → 미리보기</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Malgun Gothic", sans-serif;
+    background: #f4f6fb; color: #1a2b4a;
+  }
+  header {
+    background: #2b50e0; color: #fff; padding: 14px 18px;
+  }
+  header h1 { margin: 0; font-size: 1.15rem; }
+  header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+  .wrap {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 14px; max-width: 1100px; margin: 0 auto;
+  }
+  @media (min-width: 860px) {
+    .wrap { flex-direction: row; align-items: stretch; height: calc(100vh - 150px); }
+    .col { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  }
+  .label { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+  textarea {
+    width: 100%; min-height: 360px; flex: 1; resize: vertical;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem;
+    padding: 10px; border: 2px solid #c3ccdd; border-radius: 10px; background: #fff;
+  }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button {
+    border: none; border-radius: 24px; padding: 11px 18px; font-size: 0.95rem;
+    font-weight: 700; cursor: pointer;
+  }
+  .primary { background: #2b50e0; color: #fff; }
+  .accent { background: #ffd233; color: #1a2b4a; }
+  .ghost { background: #e5e9f2; color: #43506b; }
+  button:active { transform: translateY(1px); }
+  .preview-box {
+    flex: 1; min-height: 460px; border: 2px solid #c3ccdd; border-radius: 10px;
+    background: #fff; overflow: hidden;
+  }
+  iframe { width: 100%; height: 100%; min-height: 460px; border: 0; }
+  .hint { font-size: 0.82rem; color: #5a6b88; margin-top: 6px; }
+  footer { text-align: center; font-size: 0.78rem; color: #8a97b0; padding: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛠 붙여넣기 → 미리보기</h1>
+  <p>AI가 만들어준 코드를 아래에 붙여넣고 <b>▶ 미리보기</b>를 누르세요.</p>
+</header>
+
+<div class="wrap">
+  <div class="col">
+    <div class="label">1️⃣ 여기에 코드 붙여넣기</div>
+    <textarea id="code" placeholder="AI가 준 HTML 코드를 통째로 복사해서 여기에 붙여넣으세요. (```html 같은 표시가 섞여 있어도 자동으로 지워집니다)"></textarea>
+    <div class="btns">
+      <button class="primary" onclick="run()">▶ 미리보기</button>
+      <button class="accent" onclick="fullscreen()">📱 전체화면 (스크린샷용)</button>
+      <button class="ghost" onclick="clearAll()">🗑 지우기</button>
+    </div>
+    <div class="hint">잘 돌아가면 코드를 메모장에 따로 저장해 두세요 — 망가졌을 때 되돌리는 안전장치예요.</div>
+  </div>
+
+  <div class="col">
+    <div class="label">2️⃣ 실행 화면</div>
+    <div class="preview-box">
+      <iframe id="frame" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+    </div>
+  </div>
+</div>
+
+<footer>2026 중등 영어과 신규교사 역량강화 직무연수 · Build Your Own Teaching Tools</footer>
+
+<script>
+  function clean(raw) {
+    let c = (raw || "").trim();
+    // AI가 붙이는 ```html ... ``` 코드펜스 자동 제거
+    c = c.replace(/^```[a-zA-Z]*\s*\n?/, "").replace(/\n?```\s*$/, "");
+    return c.trim();
+  }
+  function run() {
+    var code = clean(document.getElementById("code").value);
+    if (!code) { alert("먼저 코드를 붙여넣으세요."); return; }
+    document.getElementById("frame").srcdoc = code;
+  }
+  function fullscreen() {
+    var code = clean(document.getElementById("code").value);
+    if (!code) { alert("먼저 코드를 붙여넣으세요."); return; }
+    var blob = new Blob([code], { type: "text/html" });
+    var url = URL.createObjectURL(blob);
+    window.open(url, "_blank");
+  }
+  function clearAll() {
+    document.getElementById("code").value = "";
+    document.getElementById("frame").srcdoc = "";
+    document.getElementById("code").focus();
+  }
+</script>
+</body>
+</html>
